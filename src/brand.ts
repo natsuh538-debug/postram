@@ -36,7 +36,7 @@ export const BRAND: BrandConfig = {
   tableCount: 10,
   // QR chuyển khoản trên hoá đơn: điền khi có thông tin, VD:
   // bankQr: { bankBin: '970436', accountNo: '0123456789', accountName: 'NGUYEN VAN A' },
-  bankQr: null,
+  bankQr: { bankBin: '970436', accountNo: '0831000084579', accountName: 'BUI HUU DUY' }, // Vietcombank
   storagePrefix: 'tram',
 };
 
