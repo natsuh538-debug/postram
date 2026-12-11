@@ -1,10 +1,10 @@
 {
-  "projectId": "",
-  "appId": "",
-  "apiKey": "",
-  "authDomain": "",
+  "projectId": "postram-dccc3",
+  "appId": "1:644026881771:web:e89b7e7fa3bf28c01dd0ae",
+  "apiKey": "AIzaSyDaogqBWbGvqd7SGeczvhNOhfmAJAYiIKg",
+  "authDomain": "postram-dccc3.firebaseapp.com",
   "firestoreDatabaseId": "(default)",
-  "storageBucket": "",
-  "messagingSenderId": "",
-  "measurementId": ""
+  "storageBucket": "postram-dccc3.firebasestorage.app",
+  "messagingSenderId": "644026881771",
+  "measurementId": "G-7ZW39RBT8P"
 }
