@@ -1,0 +1,35 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ============================================================
+    // CHỈ NHỮNG EMAIL TRONG DANH SÁCH NÀY MỚI ĐỌC/GHI ĐƯỢC DỮ LIỆU QUÁN.
+    // Thay bằng Gmail của chủ quán và nhân viên (viết thường).
+    // ============================================================
+    function isStaff() {
+      return request.auth != null
+        && request.auth.token.email_verified == true
+        && request.auth.token.email.lower() in [
+          'chuquan@gmail.com',
+          'nhanvien1@gmail.com'
+        ];
+    }
+
+    match /menu/{itemId} {
+      allow read, write: if isStaff();
+    }
+
+    match /toppings/{toppingId} {
+      allow read, write: if isStaff();
+    }
+
+    match /orders/{orderId} {
+      allow read, write: if isStaff();
+    }
+
+    // Mọi thứ khác: chặn
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
