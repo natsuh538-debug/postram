@@ -6,7 +6,7 @@ import { v4 as uuidv4 } from 'uuid';
 import { db, auth, firebaseReady, signInWithGoogle, logOut, logFirestoreError } from './firebase';
 import { onAuthStateChanged, User } from 'firebase/auth';
 import { getSyncedTime, getSyncedDate, sanitizeForFirestore, cleanMenuItemPayload } from './utils';
-import { collection, onSnapshot, doc, setDoc, getDocs, writeBatch, query, where } from 'firebase/firestore';
+import { collection, onSnapshot, doc, setDoc, getDocs, writeBatch, query, where, limit } from 'firebase/firestore';
 import toast from 'react-hot-toast';
 import { BRAND } from './brand';
 
@@ -43,6 +43,8 @@ interface AppState {
   user: User | null;
   loadingSync: boolean;
   cloudConfigured: boolean;
+  /** false cho tới khi biết chắc đã đăng nhập hay chưa (tránh nháy màn đăng nhập). */
+  authChecked: boolean;
   signIn: () => Promise<void>;
   signOutUser: () => Promise<void>;
   ensureOrdersLoadedFrom: (startMs: number) => Promise<void>;
@@ -173,6 +175,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
   const setToppings = React.useCallback((next: ToppingItem[]) => setToppingsState(next), [setToppingsState]);
 
   const [user, setUser] = React.useState<User | null>(null);
+  const [authChecked, setAuthChecked] = React.useState(!firebaseReady);
   const [loadingSync, setLoadingSync] = React.useState(false);
   const ordersLoadedFromRef = React.useRef<number | null>(null);
 
@@ -188,13 +191,35 @@ export function AppProvider({ children }: { children: ReactNode }) {
     if (!firebaseReady) return;
     let activeSnapshots: (() => void)[] = [];
 
+    let authEventId = 0;
     const unsubAuth = onAuthStateChanged(auth, async (currentUser) => {
-      setUser(currentUser);
+      const myEvent = ++authEventId;
       activeSnapshots.forEach(unsub => unsub());
       activeSnapshots = [];
-      if (!currentUser) { setLoadingSync(false); return; }
+      if (!currentUser) {
+        setUser(null);
+        setLoadingSync(false);
+        setAuthChecked(true);
+        return;
+      }
 
       setLoadingSync(true);
+      // 0. Kiểm tra quyền: email không nằm trong danh sách của quy tắc Firestore thì đăng xuất ngay.
+      //    Mất mạng (lỗi khác permission-denied) thì vẫn cho vào, vì tài khoản đã từng được kiểm tra.
+      try {
+        await getDocs(query(collection(db, 'menu'), limit(1)));
+      } catch (e: any) {
+        if (e?.code === 'permission-denied') {
+          if (myEvent !== authEventId) return;
+          toast.error(`Tài khoản ${currentUser.email || ''} không có quyền dùng POS ${BRAND.name}.`, { duration: 8000 });
+          setLoadingSync(false);
+          await logOut().catch(() => {});
+          return;
+        }
+      }
+      if (myEvent !== authEventId) return;
+      setUser(currentUser);
+      setAuthChecked(true);
       let ok = 0;
       try {
         // 1. Menu: Cloud trống (lần đầu dùng) thì đẩy menu có sẵn lên.
@@ -301,7 +326,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
     const loaderId = toast.loading('Đang kết nối tài khoản Google...');
     try {
       await signInWithGoogle();
-      toast.success('Đã đăng nhập!', { id: loaderId });
+      toast.dismiss(loaderId);
     } catch (e: any) {
       const errMsg = e?.message || String(e);
       if (errMsg.includes('popup') || window.self !== window.top) {
@@ -315,9 +340,9 @@ export function AppProvider({ children }: { children: ReactNode }) {
   const signOutUser = async () => {
     try {
       await logOut();
-      toast.success('Đã tắt đồng bộ.');
+      toast.success('Đã đăng xuất.');
     } catch {
-      toast.error('Lỗi khi tắt đồng bộ.');
+      toast.error('Lỗi khi đăng xuất.');
     }
   };
 
@@ -475,7 +500,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
       cart, setCart, addToCart, removeFromCart, updateCartItem, clearCart,
       addOrder, updateOrderStatus, updateOrder,
       getTableOrders, payTableOrders, moveTable, clearTable, posTableId, setPosTableId,
-      user, loadingSync, cloudConfigured: firebaseReady, signIn, signOutUser,
+      user, loadingSync, authChecked, cloudConfigured: firebaseReady, signIn, signOutUser,
       ensureOrdersLoadedFrom
     }}>
       {children}

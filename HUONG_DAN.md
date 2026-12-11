@@ -18,7 +18,7 @@ Chưa làm bước 2 (Firebase) thì app vẫn dùng được, nhưng dữ liệ
    Chỉ những email trong danh sách mới xem/sửa được dữ liệu quán.
 6. **Project settings (bánh răng) → General → Your apps → Web (</>)** → đặt tên → **Register app**. Firebase hiện đoạn `firebaseConfig = {...}`.
 7. Copy các giá trị đó vào file `firebase-applet-config.json` trong repo (apiKey, authDomain, projectId, storageBucket, messagingSenderId, appId, measurementId) → commit. Vercel tự build lại.
-8. Mở app → bấm **Đồng bộ Realtime** → đăng nhập Gmail trong danh sách. Lần đầu, menu có sẵn sẽ tự được đẩy lên Firebase.
+8. Mở app → màn hình đăng nhập hiện ra → bấm **Đăng nhập bằng Google** bằng Gmail trong danh sách (email ngoài danh sách bị đăng xuất ngay). Lần đầu, menu có sẵn sẽ tự được đẩy lên Firebase.
 
 > Gói Firebase miễn phí (Spark) đủ dùng cho 1 quán.
 

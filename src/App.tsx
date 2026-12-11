@@ -24,6 +24,7 @@ import OrdersScreen from './components/OrdersScreen';
 import ReportsScreen from './components/ReportsScreen';
 import MenuAdminScreen from './components/MenuAdminScreen';
 import TablesScreen from './components/TablesScreen';
+import LoginScreen from './components/LoginScreen';
 import { useAppStore } from './store';
 import { getSyncedDate, isTimeSynced, getTimeOffset } from './utils';
 
@@ -34,6 +35,9 @@ export default function App() {
   const [showSyncModal, setShowSyncModal] = useState(false);
   const { user, loadingSync, signIn, signOutUser } = useAppStore();
   const goToPOS = React.useCallback(() => setActiveTab('POS'), []);
+
+  // Chưa đăng nhập bằng tài khoản được cấp quyền: chỉ thấy màn hình đăng nhập.
+  if (!user) return <LoginScreen />;
 
   return (
     <div className="flex flex-col h-screen bg-[var(--cream)] font-sans text-[#2E2A26] overflow-hidden">
@@ -76,10 +80,10 @@ export default function App() {
                 <button 
                   type="button"
                   onClick={signOutUser} 
-                  title="Tắt đồng bộ liên thiết bị"
+                  title="Đăng xuất"
                   className="text-stone-400 hover:text-red-300 hover:bg-red-950/40 p-0.5 rounded transition-colors"
                 >
-                  <CloudOff size={12} />
+                  <LogOut size={12} />
                 </button>
               </div>
             </div>
@@ -197,7 +201,7 @@ export default function App() {
             <div className="w-12 h-12 rounded-full bg-emerald-50 text-emerald-600 flex items-center justify-center mx-auto mb-3">
               <Cloud size={24} />
             </div>
-            <h3 className="font-bold text-base text-stone-900 mb-1">Đồng bộ Cloud Firestore</h3>
+            <h3 className="font-bold text-base text-stone-900 mb-1">Đã đồng bộ</h3>
             <p className="text-xs text-stone-500 mb-4 truncate" title={user?.email || ''}>
               Tài khoản: <strong>{user?.email || 'Chưa đăng nhập'}</strong>
             </p>
@@ -218,7 +222,7 @@ export default function App() {
                   }}
                   className="flex-1 py-2 px-3 rounded-xl bg-red-600 text-white font-bold text-xs hover:bg-red-700 shadow-xs"
                 >
-                  Hủy đồng bộ
+                  Đăng xuất
                 </button>
               )}
             </div>
